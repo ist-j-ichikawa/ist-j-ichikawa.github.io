@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anthropicメンバーに学ぶ Claude Code 活用術（2026年6月2日時点）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f4f1;
+    --surface:#ffffff;
+    --ink:#1f2421;
+    --ink-soft:#4a534d;
+    --muted:#7a847d;
+    --line:#e3e1db;
+    --accent:#b35a36;
+    --accent-soft:#f3e6df;
+    --accent-deep:#8c4123;
+    --teal:#2f6b63;
+    --teal-soft:#e0eeeb;
+    --code-bg:#262b28;
+    --code-ink:#e9e6df;
+    --warn:#a8762a;
+    --warn-soft:#f7efe0;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(31,36,33,.04),0 8px 24px rgba(31,36,33,.06);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Noto Sans JP',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.85;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent-deep);text-decoration:none;border-bottom:1px solid rgba(140,65,35,.25);}
+  a:hover{border-bottom-color:var(--accent-deep);}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px;}
+
+  header.hero{
+    background:linear-gradient(160deg,#2a302c 0%,#39413b 60%,#4a3327 100%);
+    color:#f3f1ec;
+    padding:64px 0 52px;
+    border-bottom:4px solid var(--accent);
+  }
+  .hero .eyebrow{
+    display:inline-block;
+    font-size:.78rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:#e6c3b0;
+    background:rgba(179,90,54,.18);
+    border:1px solid rgba(230,195,176,.35);
+    padding:5px 12px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:2.15rem;
+    font-weight:900;
+    line-height:1.4;
+    margin:0 0 14px;
+    letter-spacing:.01em;
+  }
+  .hero .date{color:#cdd3ce;font-size:.95rem;margin-bottom:18px;font-family:'JetBrains Mono',monospace;}
+  .hero p.lead{color:#e0e2dd;font-size:1.02rem;max-width:760px;margin:0;}
+
+  section{padding:48px 0;}
+  section:not(:last-child){border-bottom:1px solid var(--line);}
+  h2.section-title{
+    font-size:1.5rem;
+    font-weight:900;
+    margin:0 0 6px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  h2.section-title .num{
+    flex:none;
+    width:34px;height:34px;
+    display:grid;place-items:center;
+    background:var(--accent);
+    color:#fff;
+    border-radius:9px;
+    font-size:.95rem;
+    font-weight:700;
+  }
+  .section-sub{color:var(--muted);margin:0 0 26px;font-size:.95rem;padding-left:46px;}
+
+  .summary{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px 30px;
+    list-style:none;
+    margin:0;
+  }
+  .summary li{
+    position:relative;
+    padding:12px 0 12px 38px;
+    border-bottom:1px dashed var(--line);
+  }
+  .summary li:last-child{border-bottom:none;}
+  .summary li::before{
+    content:"";
+    position:absolute;left:6px;top:20px;
+    width:14px;height:14px;
+    background:var(--accent-soft);
+    border:2px solid var(--accent);
+    border-radius:50%;
+  }
+  .summary strong{color:var(--accent-deep);}
+
+  .person{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-bottom:30px;
+  }
+  .person-head{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:22px 26px;
+    background:var(--accent-soft);
+    border-bottom:1px solid var(--line);
+  }
+  .person-head.teal{background:var(--teal-soft);}
+  .avatar{
+    flex:none;
+    width:52px;height:52px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    display:grid;place-items:center;
+    font-weight:900;
+    font-size:1.25rem;
+  }
+  .person-head.teal .avatar{background:var(--teal);}
+  .person-head h3{margin:0;font-size:1.25rem;font-weight:900;}
+  .person-head .role{margin:2px 0 0;font-size:.85rem;color:var(--ink-soft);}
+  .person-body{padding:10px 26px 24px;}
+
+  .tip{
+    padding:18px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .tip:last-child{border-bottom:none;}
+  .tip h4{
+    margin:0 0 8px;
+    font-size:1.02rem;
+    font-weight:700;
+    color:var(--ink);
+    display:flex;gap:9px;align-items:baseline;
+  }
+  .tip h4 .dot{flex:none;color:var(--accent);font-weight:900;}
+  .tip p{margin:0 0 8px;color:var(--ink-soft);font-size:.96rem;}
+  .tip .src{font-size:.8rem;color:var(--muted);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px 24px;
+    border-top:3px solid var(--teal);
+  }
+  .card h3{
+    margin:0 0 12px;
+    font-size:1.08rem;
+    font-weight:900;
+    display:flex;align-items:center;gap:9px;
+  }
+  .card .ico{
+    flex:none;width:30px;height:30px;border-radius:8px;
+    background:var(--teal-soft);color:var(--teal);
+    display:grid;place-items:center;font-size:1rem;
+  }
+  .card ul{margin:0;padding-left:18px;}
+  .card li{margin-bottom:8px;font-size:.93rem;color:var(--ink-soft);}
+  .card li::marker{color:var(--teal);}
+
+  code{
+    font-family:'JetBrains Mono',monospace;
+    background:#ece9e3;
+    color:var(--accent-deep);
+    padding:1.5px 6px;
+    border-radius:5px;
+    font-size:.85em;
+    word-break:break-word;
+  }
+  pre{
+    background:var(--code-bg);
+    color:var(--code-ink);
+    padding:16px 18px;
+    border-radius:10px;
+    overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.83rem;
+    line-height:1.7;
+    margin:12px 0 4px;
+  }
+  pre code{background:none;color:inherit;padding:0;}
+  blockquote{
+    margin:12px 0;
+    padding:10px 18px;
+    border-left:3px solid var(--accent);
+    background:var(--accent-soft);
+    border-radius:0 8px 8px 0;
+    color:var(--accent-deep);
+    font-size:.95rem;
+  }
+  .tag{
+    display:inline-block;font-size:.72rem;font-weight:700;
+    padding:2px 9px;border-radius:999px;margin-left:6px;
+    vertical-align:middle;
+  }
+  .tag.attr{background:var(--accent-soft);color:var(--accent-deep);}
+  .tag.general{background:#e7ece9;color:var(--teal);}
+
+  .verify-tbl{width:100%;border-collapse:collapse;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .verify-tbl th,.verify-tbl td{padding:13px 16px;text-align:left;font-size:.9rem;border-bottom:1px solid var(--line);vertical-align:top;}
+  .verify-tbl th{background:#efece6;font-weight:700;color:var(--ink);}
+  .verify-tbl tr:last-child td{border-bottom:none;}
+  .pill{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+  .pill.ok{background:#e1efe5;color:#2c6e49;}
+  .pill.partial{background:var(--warn-soft);color:var(--warn);}
+  .pill.note{background:#ede9f0;color:#6b5b95;}
+
+  .disclaimer{
+    background:var(--warn-soft);
+    border:1px solid #e8d3a6;
+    border-radius:var(--radius);
+    padding:20px 24px;
+    margin-bottom:24px;
+    font-size:.92rem;
+    color:#6b5219;
+  }
+  .disclaimer strong{color:var(--warn);}
+
+  ol.sources{margin:0;padding-left:22px;}
+  ol.sources li{margin-bottom:14px;font-size:.92rem;color:var(--ink-soft);}
+  ol.sources .meta{display:block;color:var(--muted);font-size:.82rem;margin-top:2px;}
+
+  footer{
+    background:#2a302c;color:#bdc2bd;text-align:center;
+    padding:30px 0;font-size:.84rem;
+  }
+  footer a{color:#e6c3b0;border:none;}
+
+  @media (max-width:640px){
+    .hero h1{font-size:1.6rem;}
+    section{padding:38px 0;}
+    .person-body,.person-head{padding-left:18px;padding-right:18px;}
+    .section-sub{padding-left:0;}
+    h2.section-title{font-size:1.3rem;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Anthropic Team Playbook</span>
+    <h1>Anthropicメンバーに学ぶ<br>Claude Code 活用術</h1>
+    <p class="date">レポート基準日: 2026-06-02</p>
+    <p class="lead">
+      Claude Code を実際に作り、毎日使い倒している Anthropic のメンバー —— とりわけ
+      <strong>Boris Cherny（Claude Code の生みの親）</strong>と
+      <strong>Thariq Shihipar</strong>、加えて Cat Wu、Alex Albert、Adam Wolff らの公開情報をもとに、
+      「彼らが実際にどう Claude Code を使っているか」を整理した日本語レポートです。
+      一次情報（本人のサイト・インタビュー）に基づき、裏付けの強弱まで含めて率直にまとめました。
+    </p>
+  </div>
+</header>
+
+<section id="summary">
+  <div class="wrap">
+    <h2 class="section-title"><span class="num">1</span>エグゼクティブサマリー</h2>
+    <p class="section-sub">本レポートの要点を先に。詳細は各セクションで。</p>
+    <ul class="summary">
+      <li><strong>検証ループが最重要。</strong> Boris の「いちばん大事なヒント」は、Claude に<strong>自分の出力を自分で検証する手段</strong>（テスト・ビルド・ブラウザ拡張など）を与えること。これだけで最終品質が「2〜3倍」になると述べている。</li>
+      <li><strong>計画（Plan Mode）に全力を注ぐ。</strong> 非自明なタスクは必ず Plan Mode（<code>shift+tab</code> 2回）で開始し、計画が固まってから実装へ。「計画で合意するだけで成功率が2〜3倍に上がる」。</li>
+      <li><strong>CLAUDE.md は「学習する設定ファイル」。</strong> 間違いを見たら「CLAUDE.md を更新して」と伝え、git にチェックインしてチーム全員が育てる。PR レビューから直接ルールを追記する「compounding engineering」ループも。</li>
+      <li><strong>並列実行が日常。</strong> Boris はターミナルで5セッション＋ claude.ai/code で5〜10セッションを同時に走らせ、git worktree でコンフリクトを避ける。大規模移行ではサブエージェントを map-reduce 的に使う。</li>
+      <li><strong>Thariq は「HTML は新しい Markdown」。</strong> 計画・レビュー・ブレストの成果物を <code>.md</code> ではなく HTML アーティファクトで出力させ、図やモックアップを埋め込んで人間の関与（＝最終品質）を高める。</li>
+      <li><strong>「interview me / I trust you」など対話的プロンプト。</strong> Thariq は実装前に Claude に「自分をインタビューさせる」ことでコンテキストを集め、「君を信頼している」と伝えてモデルの主体性を引き出す。</li>
+      <li><strong>自動化とフック。</strong> Stop フックでテストが通るまで作業継続、PostToolUse フックで自動フォーマット、Slack 通知フックで無人実行を監視 —— 決定論的な「完了条件」を仕込む。</li>
+      <li><strong>モデルは Opus を既定に。</strong> Boris は High effort の Opus を既定とし、「ステアリング少＋ツール使用が上手い＝結局速い」と主張。最難問は <code>xhigh</code>／<code>max</code>。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="people">
+  <div class="wrap">
+    <h2 class="section-title"><span class="num">2</span>人物別セクション</h2>
+    <p class="section-sub">各メンバーが公開している具体的な使い方。出典は各項目末尾に。</p>
+
+    <div class="person">
+      <div class="person-head">
+        <div class="avatar">B</div>
+        <div>
+          <h3>Boris Cherny</h3>
+          <p class="role">Claude Code の生みの親（Anthropic）</p>
+        </div>
+      </div>
+      <div class="person-body">
+
+        <div class="tip">
+          <h4><span class="dot">›</span>検証手段を与える（本人いわく最重要の1ヒント）</h4>
+          <p>Claude に自分の出力を検証させると、満足いくまで自律的に反復し、最終品質が <strong>2〜3倍</strong>になる。bash コマンド、テストスイート、シミュレータ、バックエンド e2e のためのサーバ起動、デスクトップアプリの computer use、そして Web/UI コードでは Claude の Chrome/Chromium 拡張を使い、Claude 自身がブラウザを開いて UI をテスト・反復する。彼は Web コードを書くたびにこの拡張を使うという。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>非自明なタスクは Plan Mode で開始</h4>
+          <p>すべての非自明なタスクを Plan Mode（<code>shift+tab</code> を2回）で始め、計画が堅くなるまで磨いてからコードを書く。固まったら auto-accept に切り替えて一発実装。「計画で合意するだけで成功率は簡単に2〜3倍になる」。新規ユーザーの最頻ミスは「Plan Mode を十分に使わないこと」。</p>
+          <blockquote>「計画にエネルギーを注ぎ、Claude が実装を一発で決められるようにする。」</blockquote>
+          <p class="src">出典: Every「AI &amp; I」インタビュー / Boris投稿集約サイト</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>CLAUDE.md を「コンテキスト喪失への処方箋」にする</h4>
+          <p>間違いを見るたびに「二度と同じミスをしないよう CLAUDE.md を更新して」と指示。git にチェックインした単一の CLAUDE.md をチーム全員が週に何度も更新し、エラー率が測定可能に下がるまで容赦なく編集し続ける。</p>
+          <blockquote>「Claude は自分自身のためのルールを書くのが不気味なほどうまい。」</blockquote>
+          <p class="src">出典: howborisusesclaudecode.com / Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>PR レビューから CLAUDE.md に学習を追記（compounding engineering）</h4>
+          <p>PR コメントで <code>@claude</code> をタグ付けし、たとえば「nit: ts enum ではなく文字列リテラルを使って。@claude add to CLAUDE.md」と書くと、Claude Code GitHub Action（<code>/install-github-action</code>）経由でルールが PR の一部としてコミットされる。Dan Shipper の言う「compounding engineering（複利的エンジニアリング）」のループ。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>並列サブエージェントによるコードレビュー用スラッシュコマンド</h4>
+          <p>複数のサブエージェントを並列に立ち上げるレビューコマンドを自作。1体は CLAUDE.md／スタイル準拠、1体は git 履歴のパターン、1体は明白なバグを担当。その後さらに <strong>5体</strong>のサブエージェントに、最初のエージェントの指摘の「粗探し」と重複排除をさせ、誤検知を除いてからインライン PR コメントとして投稿する。</p>
+          <p class="src">出典: Every インタビュー / Every.to 記事</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>5インスタンス＋クラウドの大規模並列</h4>
+          <p>ターミナルで Claude Code を同時に5インスタンス起動。各々を同一レポの別 git checkout/worktree で動かし、タブを 1〜5 と採番してすぐ参照できるようにする。どのセッションが入力待ちかは iTerm2 のシステム通知で把握。その上で claude.ai/code 上にさらに5〜10セッションを走らせる。</p>
+          <p class="src">出典: howborisusesclaudecode.com / Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>git worktree でコンフリクトのない分離</h4>
+          <p>3〜5個の worktree を同時に使い、各々が独立した Claude セッションを持つ。エイリアス（<code>za</code>, <code>zb</code>, <code>zc</code>）で1キー切替。デスクトップアプリの Code タブにはネイティブの「worktree」チェックボックスもある。</p>
+<pre><code>git worktree add .claude/worktrees/my-worktree origin/main
+claude --worktree my_worktree   # 省略形は -w</code></pre>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>モデルは High effort の Opus を既定に</h4>
+          <p>すべてに対し thinking 付き Opus を High effort（<code>/effort</code>、スケールは low → medium → high → xhigh → max）で既定運用。Sonnet より大きく遅いが、ステアリングが少なく済みツール使用も上手いので結局トータルで速い。最難問や非同期・長時間ジョブは <code>xhigh</code>／<code>max</code>。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>1日2回以上やる作業はスラッシュコマンド／スキル化</h4>
+          <p>頻出ワークフローは <code>.claude/commands/</code> にチェックインしたコマンド／スキルにする。インライン Bash を埋め込めば <code>git status</code> などを追加の推論なしで事前計算できる。内部で愛用するのは <code>/commit</code>, <code>/pr</code>（<code>/commit-push-pr</code>）, <code>/security-review</code>, <code>/code-review</code>, そして Sid 作の <code>/feature-dev</code>（「まず何が欲しいか聞き、仕様を作り、詳細な計画と ToDo を作って、一段ずつ進める」）。</p>
+          <p class="src">出典: Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>settings.json で安全なコマンドを事前許可</h4>
+          <p>共有 settings.json をコードベースにチェックインし、<code>/permissions</code> でワイルドカード許可（例: <code>Bash(bun run *)</code>, <code>Edit(/docs**)</code>）を設定。チーム全員が同じ既定値を継承し、定型コマンドで権限プロンプトに止められず、危険な操作はゲートされたまま。</p>
+          <p class="src">出典: Every インタビュー / Boris投稿集約サイト</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Stop フック / PostToolUse フックで決定論的に</h4>
+          <p>Stop フックで完了条件をテストスイート（または CI エンドポイント）にゲートし、「テストが通らなければ続行」。auto モードと <code>/goal</code> と組み合わせて無人実行。さらに <code>Write|Edit</code> にマッチする PostToolUse フックで毎編集ごとに自動フォーマット。</p>
+<pre><code># PostToolUse フックの例（Write|Edit にマッチ）
+bun run format || true</code></pre>
+          <p class="src">出典: Every インタビュー / Boris投稿集約サイト</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>コンテキスト衛生: /rewind・/clear・/compact</h4>
+          <p>修正を打ち込むより <code>/rewind</code>（または Esc 2回）で前のメッセージに戻り、失敗試行でコンテキストを汚さない。新規タスクは <code>/clear</code>（自作のブリーフを書く）、関連タスクは <code>/compact &lt;hint&gt;</code>（例「auth リファクタに集中、テストデバッグは捨てて」）。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>「ペアプロ」ではなく「委譲」として扱う</h4>
+          <p>Opus 4.7+ では特に、最初のターンで完全なコンテキスト（成功の定義＝ゴール、触ってはいけない非ゴール／API 契約などの制約、検証方法＝受け入れ基準）を渡して走らせ、終わったら戻ってくる。頻繁な割り込みは長時間の自律実行を壊す。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>敵対的プロンプトで「証明させる」</h4>
+          <p>「この変更について私を問い詰めて。私が合格するまで PR を作るな」「これが動くことを証明して」と挙動を diff させる。凡庸な修正の後は「今分かっていることを全部踏まえて、これを破棄してエレガントな解を実装し直して」。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>音声入力でプロンプトを豊かに</h4>
+          <p>タイプより約3倍速く話せるので、音声で詳細なプロンプトを書く。macOS は <code>fn</code> を2回、CLI は <code>/voice</code> でスペースバー長押し、デスクトップは音声ボタン。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>無人実行・自動化（auto モード / /loop / /schedule）</h4>
+          <p>長時間の無人作業には auto モード（<code>shift+tab</code> で plan→auto→normal を循環、または <code>claude --enable-auto-mode</code>）。安全分類器が安全操作を自動承認し、危険操作（削除・force-push・未知スクリプト）はフラグ。<code>/loop</code> はローカルの定期ジョブ（最長〜3日、例 <code>5m /babysit</code>）、<code>/schedule</code> はラップトップを閉じても続くクラウドジョブ。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>多数セッションの管制とコンパクション調整</h4>
+          <p>多数の同時セッションは <code>claude agents</code> ビューを管制塔として使い、needs-input / working / completed にグループ化。自動命名（plan 後の自動命名、<code>claude --name</code>, <code>/rename</code>, UserPromptSubmit フック）で一覧性を確保。コンテキスト劣化は概ね30〜40万トークンで始まるため、<code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000</code> を settings.json に設定して早めにコンパクション（40万という数字は Thariq に帰属）。</p>
+          <p class="src">出典: howborisusesclaudecode.com</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>モバイル・マルチデバイス / 環境の作り込み</h4>
+          <p>Claude iOS アプリ（Code タブ）からコードを書き、<code>/teleport</code> でローカルに引き継ぎ、<code>/remote-control</code> で電話から新規ローカルセッションを起動。<code>!</code> の bash モードは Boris 自身が「2つのターミナルを行き来していた」課題から実装したもの。推奨ターミナルは Ghostty（同期レンダリング・24bit カラー・正しい unicode）。</p>
+          <p class="src">出典: howborisusesclaudecode.com / Every インタビュー</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="person">
+      <div class="person-head teal">
+        <div class="avatar">T</div>
+        <div>
+          <h3>Thariq Shihipar</h3>
+          <p class="role">Anthropic / 「HTML is the new markdown」提唱者</p>
+        </div>
+      </div>
+      <div class="person-body">
+
+        <div class="tip">
+          <h4><span class="dot">›</span>AI の計画成果物を Markdown ではなく HTML に</h4>
+          <p>計画・PR レビュー・説明を <code>.md</code> ではなく HTML アーティファクトで書かせる。HTML なら SVG 図、コードパス、モックアップ、対話ウィジェット、ページ内ナビを埋め込めるため、人間が実際に読み・関与する確率が大きく上がる。「richer な視覚フォーマット → 人間の関与向上 → より良いプロダクト」という主張。</p>
+          <p class="src">出典: ChatPRD「How I AI」/ Lenny's Newsletter（2026年5月）</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>計画の前に「interview me」</h4>
+          <p>仕様や計画を書く前に、Claude に対象読者・制約・考慮点を双方向に質問させてコンテキストを集める。彼はこの「interview me」を「プロンプトのマジックワード」と呼ぶ。</p>
+          <blockquote>「Claude はこれを本当に理解して、あなたについて学び始める。」</blockquote>
+          <p class="src">出典: ChatPRD「How I AI」インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>仕様駆動開発（Opus 4.5）</h4>
+          <p>Claude に自分をインタビューさせて仕様を書き、実装前の上流の引き出しに約30分かける。出来上がった仕様は曖昧さを十分に減らし、Claude がより長時間のタスクを実行できるようにする。「interview me」と Opus 4.5 の長時間セッション能力の組み合わせ。</p>
+          <p class="src">出典: Vibe Code Camp トーク要約</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>使い捨ての「マイクロアプリ」で計画を編集</h4>
+          <p>計画の複雑な部分は、チャットの往復ではなく、入力欄・ドロップダウン・追加/削除ボタン・コピー機能つきのカスタム HTML ページを Claude に生成させ、その UI で設定や計画を詰めてメインのワークフローに貼り戻す。彼はこれを「micro-software on top of micro-software（just-in-time なドキュメントと使い捨てソフトウェア）」と呼ぶ。</p>
+          <blockquote>「これをカスタム UI にして。構造化を助けつつ柔軟性も残して。」</blockquote>
+          <p class="src">出典: ChatPRD インタビュー / Lenny's Newsletter</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>living な design_system.html をリポジトリに置く</h4>
+          <p>Claude をプロジェクトフォルダや GitHub リポに向け、「design DNA」を抽出させて <code>design_system.html</code>（カラーパレット、タイポグラフィ、余白ルール、対話的なコンポーネント例）を生成。プロジェクトと一緒に旅する、機械可読な単一の真実の源にして、新機能の見た目の一貫性を保つ。パディングや枠線を調整できる対話的なコンポーネント・プレイグラウンドも追加。</p>
+          <p class="src">出典: ChatPRD インタビュー（〜26:39）/ Lenny's Newsletter</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>「compute allocation（計算資源の配分）」という考え方</h4>
+          <p>生成トークンの約99%は足場（計画・インターフェース・デザインシステム・状況更新・コミュニケーション）に使い、製品コードとして出荷されるのは約1%だけ。コードのトークンではなく計画／インターフェースのトークンを最適化し、自分を「何を作る価値があるかを決める計算資源の配分者」と捉える。</p>
+          <p class="src">出典: Lenny's Newsletter（2026年5月）/ ChatPRD インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>モデルの進化に合わせてコードを積極的に削除</h4>
+          <p>「Claude が10倍コードを書くなら、あなたも10倍削除できる」。新バージョンが出たら抽象化を足すのではなく足場を積極的に削除する。これは一度きりのリファクタではなく継続的な実践。</p>
+          <blockquote>「コードを削除して、もう一度やり直さないといけない。」</blockquote>
+          <p class="src">出典: Vibe Code Camp トーク要約</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>ブレストはテキストの箇条書きではなく HTML で</h4>
+          <p>アイデアが欲しいときは「HTML ファイルでアイデアをブレストして」と明示。フラットな箇条書きではなく、視覚的なモックアップ・説明・リスク評価がスクロール可能な UI で得られ、評価がはるかに楽になる。実例では8つのデモ案がモックアップとリスク評価つきで出力された。</p>
+          <p class="src">出典: ChatPRD インタビュー（〜06:48）</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>実装計画は「最大の視覚的コンテキスト」を要求</h4>
+          <p>実装計画は、コード抜粋・モックアップ・コードパスを含めるよう明示して HTML ファイルで出力させる。サンプルプロンプト: 「実装計画を可視化できる HTML ファイルを作って。抜粋・モックアップ・コード、最大限のコンテキストを与えるのに必要なものは何でも。」狙いは「制約を与えつつモデルの創造性に余地を残す」こと。</p>
+          <p class="src">出典: ChatPRD インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>「君を信頼している」と伝える（trust-based prompting）</h4>
+          <p>「Hey Claude, I trust you here」のような安心材料を明示的に足すと、モデルがより主体的に動き、過剰仕様で囲い込むよりも良い驚きをくれる。</p>
+          <blockquote>「いつも『君を信頼しているよ』と言う必要があった。」</blockquote>
+          <p class="src">出典: ChatPRD インタビュー</p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="person">
+      <div class="person-head">
+        <div class="avatar">+</div>
+        <div>
+          <h3>その他のメンバー</h3>
+          <p class="role">Cat Wu / Dixon ほか Claude Code チーム</p>
+        </div>
+      </div>
+      <div class="person-body">
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Cat Wu — Plan Mode は「命令」ではなく「協働」だと伝える</h4>
+          <p>Plan Mode で明示的に「これは一緒にブレストしているだけ。質問して」と伝える。Claude に前提を勝手に置かせるより、先に明確化の質問をさせる方が良い。</p>
+          <p class="src">出典: Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Cat Wu — Playwright で動くフロントエンド検証サブエージェント</h4>
+          <p>Playwright でブラウザを駆動し、ランタイム/コンソールのエラーをすべて表面化する専用サブエージェントを構築。UI 変更を手作業ではなく自動で検証する。</p>
+          <p class="src">出典: Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Cat Wu — 既存コードを再利用させる</h4>
+          <p>バージョン管理履歴を指し示し、過去の類似実装を見つけて適応させる。一から作り直させない。</p>
+          <p class="src">出典: Every.to 記事</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Cat Wu —「日記エントリ」メモリパターン</h4>
+          <p>各タスク後に Claude に「試したこと・うまくいったこと」を構造化した日記として書かせ、別エージェントでログをレビューさせて将来のタスク向けの再利用可能な知見に蒸留する。</p>
+          <p class="src">出典: Every インタビュー / 記事</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Cat Wu — おすすめ MCP 連携</h4>
+          <p>Puppeteer（ブラウザ自動化）、Playwright（Web テスト）、Sentry（エラー監視）、Asana（プロジェクト管理）。plugins システムで既存の MCP サーバ／フック／プラグインを閲覧し、Claude Code 内で1コマンド追加できる。</p>
+          <p class="src">出典: Every.to 記事</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Dixon — Slack 通知フック</h4>
+          <p>任意のイベントで Slack に通知が飛ぶフックを構築。権限プロンプトやタスク完了を Slack に流して承認・把握でき、無人実行に有用。（Cat Wu が Every インタビューで Dixon に帰属させたもの。）</p>
+          <p class="src">出典: Every インタビュー</p>
+        </div>
+
+        <div class="tip">
+          <h4><span class="dot">›</span>Alex Albert / Adam Wolff について</h4>
+          <p>本レポートの基礎となった研究データには、<strong>Alex Albert と Adam Wolff 個人に紐づく具体的な活用術は含まれていませんでした</strong>。一次情報での裏付けが取れていないため、両名に固有のヒントとしては記載していません（後述「検証ステータス」参照）。</p>
+          <p class="src">注記: 帰属の取れた情報のみを掲載する方針</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="practices">
+  <div class="wrap">
+    <h2 class="section-title"><span class="num">3</span>横断的なベストプラクティス</h2>
+    <p class="section-sub">人物を横断して見えてくる、テーマ別のパターン。<span class="tag attr">特定人物に帰属</span> と <span class="tag general">一般化された方法論</span> を区別しています。</p>
+
+    <div class="grid">
+
+      <div class="card">
+        <h3><span class="ico">📋</span>Plan Mode</h3>
+        <ul>
+          <li>非自明なタスクは <code>shift+tab</code> ×2 で計画から開始（Boris）</li>
+          <li>計画で合意するだけで成功率が2〜3倍（Boris）</li>
+          <li>「協働だ、質問して」と協働姿勢を明示（Cat Wu）</li>
+          <li>固まったら auto-accept で一発実装へ移行</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">📝</span>CLAUDE.md</h3>
+        <ul>
+          <li>間違いを見たら「CLAUDE.md を更新して」（Boris）</li>
+          <li>git にチェックインし、チームで週に何度も更新</li>
+          <li>PR コメントの <code>@claude … add to CLAUDE.md</code> で複利的に蓄積</li>
+          <li>エラー率が下がるまで容赦なく編集</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">✅</span>検証ループ</h3>
+        <ul>
+          <li>自己検証手段を与えると品質2〜3倍（Boris の最重要ヒント）</li>
+          <li>テスト／ビルド／シミュレータ／サーバ起動</li>
+          <li>Web は Chrome 拡張、デスクトップは computer use</li>
+          <li>Playwright 検証サブエージェント（Cat Wu）</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🤖</span>サブエージェント / 並列</h3>
+        <ul>
+          <li>「use 5 subagents to explore」で map-reduce（Boris）</li>
+          <li>レビューは指摘エージェント＋粗探しエージェントの二段（Boris）</li>
+          <li>大規模移行はサブエージェント群で（月$1000+の事例）</li>
+          <li>「workflow」という語で動的オーケストレータを起動（research preview）</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🪝</span>フック</h3>
+        <ul>
+          <li>Stop フックでテスト合格を完了条件に（Boris）</li>
+          <li>PostToolUse <code>Write|Edit</code> で自動フォーマット（Boris）</li>
+          <li>Slack 通知フックで無人実行を監視（Dixon）</li>
+          <li>UserPromptSubmit フックでセッション自動命名</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">⌨️</span>カスタムコマンド / スキル</h3>
+        <ul>
+          <li>1日2回以上の作業は <code>.claude/commands/</code> 化（Boris）</li>
+          <li>インライン Bash で <code>git status</code> 等を事前計算</li>
+          <li>愛用: <code>/commit</code>, <code>/pr</code>, <code>/security-review</code>, <code>/code-review</code></li>
+          <li>Sid 作 <code>/feature-dev</code> は仕様→計画→ToDo→逐次実行</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🔌</span>MCP / プラグイン</h3>
+        <ul>
+          <li>Puppeteer / Playwright / Sentry / Asana（Cat Wu）</li>
+          <li>plugins システムで1コマンド追加</li>
+          <li>既存の MCP サーバ・フック・プラグインを閲覧可能</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🖥️</span>並列エージェント / worktree</h3>
+        <ul>
+          <li>ターミナル5 ＋ クラウド5〜10 セッション（Boris）</li>
+          <li>3〜5 worktree で編集コンフリクトを回避（Boris）</li>
+          <li>エイリアス <code>za/zb/zc</code> で1キー切替</li>
+          <li><code>claude agents</code> ビューを管制塔に</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🌙</span>Headless / 無人実行</h3>
+        <ul>
+          <li>auto モード＋安全分類器（<code>--enable-auto-mode</code>）（Boris）</li>
+          <li><code>/loop</code> はローカル定期、<code>/schedule</code> はクラウド</li>
+          <li><code>/goal</code> と Stop フックで「終わるまで」走らせる</li>
+          <li>通知フックで入力待ちを把握</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🎨</span>HTML アーティファクト</h3>
+        <ul>
+          <li>計画・レビュー・ブレストを HTML で出力（Thariq）</li>
+          <li>使い捨てマイクロアプリで複雑な設定を編集（Thariq）</li>
+          <li>living な <code>design_system.html</code> を常備（Thariq）</li>
+          <li>「最大の視覚的コンテキスト」を要求</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">💬</span>プロンプト技法</h3>
+        <ul>
+          <li>「interview me」で事前にコンテキスト収集（Thariq）</li>
+          <li>「I trust you」で主体性を引き出す（Thariq）</li>
+          <li>「証明して／私を問い詰めて」で敵対的検証（Boris）</li>
+          <li>委譲モデル: ゴール＋制約＋受け入れ基準を初手で渡す（Boris）</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">🧹</span>コンテキスト管理</h3>
+        <ul>
+          <li>新規は <code>/clear</code>、関連は <code>/compact &lt;hint&gt;</code>（Boris）</li>
+          <li><code>/rewind</code> で失敗試行を捨てる（Boris）</li>
+          <li><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000</code> で早めにコンパクション</li>
+          <li>劣化は概ね30〜40万トークンで始まる</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="verification">
+  <div class="wrap">
+    <h2 class="section-title"><span class="num">4</span>検証ステータスの注記</h2>
+    <p class="section-sub">誠実さのために、裏付けの強弱を率直に明記します。</p>
+
+    <div class="disclaimer">
+      <strong>このレポートの限界について。</strong>
+      本文は提供された研究データ（Boris投稿集約サイト・各インタビューの要約）に基づいています。各 Tip の文言は出典の二次要約であり、原文の正確な引用を再検証したものではありません。また Thariq の最後の Tip（「Complexity has to earn its …」複雑さは存在価値を…）は研究データ側で途中で途切れていたため、完全な主張が確認できず本文には含めていません。製品名・コマンド名・キーバインド（例: <code>/effort</code>, <code>/loop</code>, <code>/schedule</code>, <code>--enable-auto-mode</code>, <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code> など）はデータ記載のままで、お使いのバージョンで実在・有効かは別途ご確認ください。
+    </div>
+
+    <table class="verify-tbl">
+      <thead>
+        <tr><th>主張</th><th>帰属</th><th>ステータス</th><th>備考</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>検証ループが品質を2〜3倍にする（最重要ヒント）</td>
+          <td>Boris Cherny</td>
+          <td><span class="pill ok">本人発信</span></td>
+          <td>Boris投稿集約サイト・複数インタビューで一貫して反復</td>
+        </tr>
+        <tr>
+          <td>Plan Mode で成功率が2〜3倍</td>
+          <td>Boris Cherny</td>
+          <td><span class="pill ok">本人発信</span></td>
+          <td>Every インタビュー＋Boris投稿集約サイト</td>
+        </tr>
+        <tr>
+          <td>「HTML は新しい Markdown」/ compute allocation</td>
+          <td>Thariq Shihipar</td>
+          <td><span class="pill ok">本人発信</span></td>
+          <td>Lenny's Newsletter（2026/5）＋ ChatPRD インタビュー</td>
+        </tr>
+        <tr>
+          <td>Slack 通知フック</td>
+          <td>Dixon</td>
+          <td><span class="pill partial">伝聞（又聞き）</span></td>
+          <td>Cat Wu が Dixon に帰属させた間接情報</td>
+        </tr>
+        <tr>
+          <td>Alex Albert / Adam Wolff 固有の活用術</td>
+          <td>—</td>
+          <td><span class="pill note">データなし</span></td>
+          <td>研究データに具体的記述がなく、固有 Tip としては不記載</td>
+        </tr>
+        <tr>
+          <td>具体的なコマンド名・キーバインド・env 変数</td>
+          <td>主に Boris</td>
+          <td><span class="pill partial">要バージョン確認</span></td>
+          <td>記載時点の機能。research preview を含む可能性</td>
+        </tr>
+        <tr>
+          <td>「複雑さは存在価値を…」の Tip</td>
+          <td>Thariq Shihipar</td>
+          <td><span class="pill note">途切れ</span></td>
+          <td>原データが途中で切れており不記載</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sources">
+  <div class="wrap">
+    <h2 class="section-title"><span class="num">5</span>出典リスト</h2>
+    <p class="section-sub">研究データに含まれていた一次・二次ソース。日付は判明分のみ。</p>
+    <ol class="sources">
+      <li>
+        <a href="https://howborisusesclaudecode.com/" target="_blank" rel="noopener">How Boris Uses Claude Code（howborisusesclaudecode.com）</a>
+        <span class="meta">Boris Cherny 本人の X 投稿を集約した<strong>非公式ファンサイト</strong>（Carolina Cherry 作・Anthropic 非公式）。元発言は本人由来だが、サイト自体は本人運営ではない。本レポートの Boris 関連の大半の出典。</span>
+      </li>
+      <li>
+        <a href="https://every.to/podcast/transcript-how-to-use-claude-code-like-the-people-who-built-it" target="_blank" rel="noopener">Every「AI &amp; I」: How to Use Claude Code Like the People Who Built It（トランスクリプト）</a>
+        <span class="meta">Boris / Cat Wu / Dixon らの発言の出典。</span>
+      </li>
+      <li>
+        <a href="https://every.to/podcast/how-to-use-claude-code-like-the-people-who-built-it" target="_blank" rel="noopener">Every: How to Use Claude Code Like the People Who Built It（記事）</a>
+        <span class="meta">上記の記事版。Cat Wu の MCP・メモリパターンなど。</span>
+      </li>
+      <li>
+        <a href="https://www.chatprd.ai/how-i-ai/claude-code-anthropic-thariq-shihipar-on-replacing-markdown-with-html" target="_blank" rel="noopener">ChatPRD「How I AI」: Thariq Shihipar — Replacing Markdown with HTML</a>
+        <span class="meta">Thariq の HTML アーティファクト・interview me・trust-based prompting の出典。</span>
+      </li>
+      <li>
+        <a href="https://www.lennysnewsletter.com/p/html-is-the-new-markdown-how-anthropic" target="_blank" rel="noopener">Lenny's Newsletter: HTML is the New Markdown — How Anthropic …</a>
+        <span class="meta">2026年5月。Thariq の compute allocation・マイクロアプリ・design system の出典。</span>
+      </li>
+      <li>
+        <a href="https://davidguttman.github.io/every-vibe-code-camp-distilled/14_thariq_shihipar.html" target="_blank" rel="noopener">Every Vibe Code Camp Distilled — Thariq Shihipar</a>
+        <span class="meta">仕様駆動開発・コードの積極的削除の出典。</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Anthropicメンバーに学ぶ Claude Code 活用術 ・ 基準日 2026-06-02<br>
+    本レポートは公開された一次／二次情報の要約であり、Anthropic 公式文書ではありません。最新の機能・コマンドは各ツールのドキュメントでご確認ください。</p>
+  </div>
+</footer>
+
+</body>
+</html>
